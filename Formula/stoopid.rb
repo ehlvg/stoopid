@@ -2,7 +2,7 @@ class Stoopid < Formula
   desc "AI-powered man pages for any question"
   homepage "https://github.com/ehlvg/stoopid"
   url "https://github.com/ehlvg/stoopid/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "" # Will be updated when creating the release
+  sha256 "0e2ab09918732dd72feaadcb5334e1de12280c15e9ea2c10a4fc3d85e9858022" # Will be updated when creating the release
   license "BSD-0-Clause"
   version "0.1.0"
 
