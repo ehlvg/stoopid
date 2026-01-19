@@ -1,5 +1,27 @@
 #!/usr/bin/env bash
 
+# Function to check requirements
+check_requirements() {
+  # Check API key
+  if [[ -z "$OPENROUTER_API_KEY" ]]; then
+    echo "Error: OPENROUTER_API_KEY environment variable is not set" >&2
+    echo "Get your API key at: https://openrouter.ai/keys" >&2
+    exit 1
+  fi
+
+  # Check dependencies
+  if ! command -v jq &> /dev/null; then
+    echo "Error: jq is required but not installed" >&2
+    echo "Install with: brew install jq  (macOS) or  apt install jq  (Linux)" >&2
+    exit 1
+  fi
+
+  if ! command -v curl &> /dev/null; then
+    echo "Error: curl is required but not installed" >&2
+    exit 1
+  fi
+}
+
 # Function to get system prompt based on mode
 get_system_prompt() {
   local mode="$1"
@@ -57,10 +79,33 @@ question() {
       ]
     }')
 
-  curl -s https://openrouter.ai/api/v1/chat/completions \
+  # Get response with HTTP status code
+  local response=$(curl -s -w "\n%{http_code}" https://openrouter.ai/api/v1/chat/completions \
     -H "Authorization: Bearer $OPENROUTER_API_KEY" \
     -H "Content-Type: application/json" \
-    -d "$payload" | jq -r '.choices[0].message.content'
+    -d "$payload")
+
+  local http_code=$(echo "$response" | tail -n1)
+  local body=$(echo "$response" | head -n-1)
+
+  # Check for errors
+  if [[ "$http_code" != "200" ]]; then
+    echo "Error: API request failed (HTTP $http_code)" >&2
+    local error_msg=$(echo "$body" | jq -r '.error.message // .error // "Unknown error"' 2>/dev/null)
+    if [[ -n "$error_msg" && "$error_msg" != "null" ]]; then
+      echo "$error_msg" >&2
+    fi
+    exit 1
+  fi
+
+  # Extract and return content
+  local content=$(echo "$body" | jq -r '.choices[0].message.content // empty' 2>/dev/null)
+  if [[ -z "$content" ]]; then
+    echo "Error: No response from API" >&2
+    exit 1
+  fi
+
+  echo "$content"
 }
 
 # Main script
@@ -103,6 +148,9 @@ if [[ -z "$QUESTION" ]]; then
   show_help
   exit 1
 fi
+
+# Check requirements before making API call
+check_requirements
 
 # Execute query
 question "$QUESTION" "$MODE" "$MODEL"
