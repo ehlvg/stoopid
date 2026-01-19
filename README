@@ -4,6 +4,23 @@ NAME
 SYNOPSIS
     stoopid [OPTIONS] "question"
 
+INSTALLATION
+    Using make (recommended):
+        make install
+
+        To uninstall:
+        make uninstall
+
+    Using install script:
+        ./install.sh
+
+    Manual installation:
+        cp stoopid /usr/local/bin/
+        chmod +x /usr/local/bin/stoopid
+
+    Custom install location:
+        PREFIX=$HOME/.local make install
+
 DESCRIPTION
     stoopid is a command-line utility that generates man page-style answers
     to any question using AI. It queries the OpenRouter API to provide
