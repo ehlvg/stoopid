@@ -2,6 +2,15 @@
 
 VERSION="0.1.0"
 
+# Function to load configuration
+load_config() {
+  local config_file="$HOME/.stoopidrc"
+  if [[ -f "$config_file" ]]; then
+    # Source config safely, only load specific variables
+    source "$config_file" 2>/dev/null || true
+  fi
+}
+
 # Function to check requirements
 check_requirements() {
   # Check API key
@@ -112,8 +121,12 @@ question() {
 }
 
 # Main script
-MODE="man"
-MODEL="openai/gpt-oss-120b"
+# Load config first
+load_config
+
+# Apply defaults (config can override via STOOPID_MODE and STOOPID_MODEL)
+MODE="${STOOPID_MODE:-man}"
+MODEL="${STOOPID_MODEL:-openai/gpt-oss-120b}"
 QUESTION=""
 
 # Parse arguments

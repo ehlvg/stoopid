@@ -79,8 +79,16 @@ EXIT STATUS
     1       Missing question argument or invalid usage
 
 FILES
-    The script does not use any configuration files. All behavior is
-    controlled via command-line options.
+    ~/.stoopidrc
+        Optional configuration file for default settings. See
+        .stoopidrc.example for available options.
+
+        Supported variables:
+        - STOOPID_MODE       Default output mode (man, tldr, code)
+        - STOOPID_MODEL      Default OpenRouter model
+        - OPENROUTER_API_KEY Optional API key (not recommended)
+
+        Command-line options take precedence over config file settings.
 
 NOTES
     Output is optimized for terminal display without markdown formatting.

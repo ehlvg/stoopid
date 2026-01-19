@@ -1,0 +1,11 @@
+# stoopid configuration file
+# Copy to ~/.stoopidrc and customize
+
+# Default output mode: man, tldr, or code
+STOOPID_MODE="man"
+
+# Default model
+STOOPID_MODEL="openai/gpt-oss-120b"
+
+# Optional: Set API key here (not recommended for security)
+# OPENROUTER_API_KEY="your-key-here"
