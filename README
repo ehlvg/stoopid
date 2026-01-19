@@ -30,6 +30,16 @@ OPTIONS
         explanation. Output is copy-pasteable and ready to run.
         Useful for quick scripting and automation tasks.
 
+    -M, --model MODEL
+        Use specific OpenRouter model for generating responses.
+        Default: openai/gpt-oss-120b (free tier)
+
+        Recommended models:
+        - openai/gpt-oss-120b       Free, fast, good for most questions
+        - google/gemini-2.0-flash-lite  Very fast, low cost
+        - anthropic/claude-3.5-sonnet   High quality, best reasoning
+        - qwen/qwen-2.5-72b-instruct    Good balance of speed and quality
+
     -h, --help
         Display help message and exit.
 
@@ -42,6 +52,12 @@ EXAMPLES
 
     Generate ready-to-use backup script:
         stoopid -c "bash script to backup directory"
+
+    Use Claude for high-quality answer:
+        stoopid -M "anthropic/claude-3.5-sonnet" "explain docker networking"
+
+    Use fast model with tldr mode:
+        stoopid -M "google/gemini-2.0-flash-lite" -t "kubernetes basics"
 
     Show help message:
         stoopid -h

@@ -24,15 +24,17 @@ Usage: stoopid [OPTIONS] "question"
 AI-powered man pages for any question
 
 Options:
-  -m, --man     Detailed manpage-style answer (default)
-  -t, --tldr    Ultra-short tldr-style answer
-  -c, --code    Output only executable code/commands
-  -h, --help    Show this help message
+  -m, --man         Detailed manpage-style answer (default)
+  -t, --tldr        Ultra-short tldr-style answer
+  -c, --code        Output only executable code/commands
+  -M, --model MODEL Use specific OpenRouter model (default: openai/gpt-oss-120b)
+  -h, --help        Show this help message
 
 Examples:
   stoopid "how to find files"
   stoopid -t "git reset explanation"
   stoopid -c "script to rename files"
+  stoopid -M "anthropic/claude-3.5-sonnet" "explain quantum computing"
 EOF
 }
 
@@ -40,10 +42,11 @@ EOF
 question() {
   local qstn="$1"
   local mode="$2"
+  local model="$3"
   local system_msg=$(get_system_prompt "$mode")
 
   local payload=$(jq -n \
-    --arg model "openai/gpt-oss-120b" \
+    --arg model "$model" \
     --arg system_msg "$system_msg" \
     --arg user_msg "$qstn" \
     '{
@@ -62,6 +65,7 @@ question() {
 
 # Main script
 MODE="man"
+MODEL="openai/gpt-oss-120b"
 QUESTION=""
 
 # Parse arguments
@@ -83,6 +87,10 @@ while [[ $# -gt 0 ]]; do
       MODE="code"
       shift
       ;;
+    -M|--model)
+      MODEL="$2"
+      shift 2
+      ;;
     *)
       QUESTION="$1"
       shift
@@ -97,4 +105,4 @@ if [[ -z "$QUESTION" ]]; then
 fi
 
 # Execute query
-question "$QUESTION" "$MODE"
+question "$QUESTION" "$MODE" "$MODEL"
