@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+VERSION="0.1.0"
+
 # Function to check requirements
 check_requirements() {
   # Check API key
@@ -50,6 +52,7 @@ Options:
   -t, --tldr        Ultra-short tldr-style answer
   -c, --code        Output only executable code/commands
   -M, --model MODEL Use specific OpenRouter model (default: openai/gpt-oss-120b)
+  -v, --version     Show version and exit
   -h, --help        Show this help message
 
 Examples:
@@ -118,6 +121,10 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help)
       show_help
+      exit 0
+      ;;
+    -v|--version)
+      echo "stoopid version $VERSION"
       exit 0
       ;;
     -m|--man)
