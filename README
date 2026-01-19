@@ -5,7 +5,14 @@ SYNOPSIS
     stoopid [OPTIONS] "question"
 
 INSTALLATION
-    Using make (recommended):
+    Homebrew (macOS/Linux):
+        brew tap ehlvg/stoopid
+        brew install stoopid
+
+        To uninstall:
+        brew uninstall stoopid
+
+    Using make (recommended for development):
         make install
 
         To uninstall:
