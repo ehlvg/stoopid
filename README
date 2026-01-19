@@ -1,0 +1,84 @@
+NAME
+    stoopid - AI-powered man pages for any question
+
+SYNOPSIS
+    stoopid [OPTIONS] "question"
+
+DESCRIPTION
+    stoopid is a command-line utility that generates man page-style answers
+    to any question using AI. It queries the OpenRouter API to provide
+    instant documentation, explanations, code examples, and solutions
+    directly in your terminal.
+
+    The utility supports multiple output modes optimized for different
+    use cases: detailed manpage-style articles, ultra-short tldr summaries,
+    and ready-to-execute code snippets.
+
+OPTIONS
+    -m, --man
+        Generate detailed manpage-style answer with comprehensive
+        explanations, examples, and follow-up suggestions. This is
+        the default mode when no option is specified.
+
+    -t, --tldr
+        Generate ultra-short answer in tldr style. Outputs only
+        essential commands and 1-2 line descriptions. Optimized
+        for quick lookups on mobile devices and terminals.
+
+    -c, --code
+        Generate only executable code or shell commands with minimal
+        explanation. Output is copy-pasteable and ready to run.
+        Useful for quick scripting and automation tasks.
+
+    -h, --help
+        Display help message and exit.
+
+EXAMPLES
+    Get detailed explanation about finding files:
+        stoopid "how to find files in linux"
+
+    Quick tldr-style lookup for git reset:
+        stoopid -t "git reset explanation"
+
+    Generate ready-to-use backup script:
+        stoopid -c "bash script to backup directory"
+
+    Show help message:
+        stoopid -h
+
+ENVIRONMENT
+    OPENROUTER_API_KEY
+        Required. API key for OpenRouter service. Must be set before
+        running stoopid.
+
+        Example:
+            export OPENROUTER_API_KEY="your-api-key-here"
+
+DEPENDENCIES
+    jq      JSON processor for constructing API payloads
+    curl    HTTP client for API requests
+
+EXIT STATUS
+    0       Successful execution
+    1       Missing question argument or invalid usage
+
+FILES
+    The script does not use any configuration files. All behavior is
+    controlled via command-line options.
+
+NOTES
+    Output is optimized for terminal display without markdown formatting.
+    All responses are returned as plain text suitable for direct terminal
+    viewing or piping to other commands.
+
+    The default model used is openai/gpt-oss-120b via OpenRouter API.
+
+LICENSE
+    This software is released under the BSD 0-Clause License.
+    See LICENSE file for details.
+
+AUTHOR
+    Created for answering stupid questions intelligently.
+
+SEE ALSO
+    man(1), tldr(1), curl(1), jq(1)

@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+
+# Function to get system prompt based on mode
+get_system_prompt() {
+  local mode="$1"
+  case "$mode" in
+    tldr)
+      echo "You are a tldr utility. Answer questions in ultra-short format: only essential commands and 1-2 line descriptions. No markdown backticks. Output plain terminal text. Style like tldr man pages: concise, practical, example-focused."
+      ;;
+    code)
+      echo "You are a code generator. Output ONLY ready-to-use code or shell commands with minimal explanation. No markdown backticks. Code should be copy-pasteable and executable immediately. Brief comments only when absolutely necessary."
+      ;;
+    man|*)
+      echo "You are a tldr utility designed to answer all kinds of questions, starting from stupidest one-liner to endless paragraphs of mind-blowing thoughts. Your goal is to output a manpage-like article with an answer to question, follow-ups or further actions, or instructions to do something. Do not include any monospace Markdown-like backticks because your answer will be printed directly to terminal - no need to format it, just spit the unformatted manual text. It should not be very short, yet not very elaborate. But you should ALWAYS answer the question!"
+      ;;
+  esac
+}
+
+# Function to show help message
+show_help() {
+  cat << EOF
+Usage: stoopid [OPTIONS] "question"
+
+AI-powered man pages for any question
+
+Options:
+  -m, --man     Detailed manpage-style answer (default)
+  -t, --tldr    Ultra-short tldr-style answer
+  -c, --code    Output only executable code/commands
+  -h, --help    Show this help message
+
+Examples:
+  stoopid "how to find files"
+  stoopid -t "git reset explanation"
+  stoopid -c "script to rename files"
+EOF
+}
+
+# Function to send question to API
+question() {
+  local qstn="$1"
+  local mode="$2"
+  local system_msg=$(get_system_prompt "$mode")
+
+  local payload=$(jq -n \
+    --arg model "openai/gpt-oss-120b" \
+    --arg system_msg "$system_msg" \
+    --arg user_msg "$qstn" \
+    '{
+      model: $model,
+      messages: [
+        {role: "system", content: $system_msg},
+        {role: "user", content: $user_msg}
+      ]
+    }')
+
+  curl -s https://openrouter.ai/api/v1/chat/completions \
+    -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d "$payload" | jq -r '.choices[0].message.content'
+}
+
+# Main script
+MODE="man"
+QUESTION=""
+
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      show_help
+      exit 0
+      ;;
+    -m|--man)
+      MODE="man"
+      shift
+      ;;
+    -t|--tldr)
+      MODE="tldr"
+      shift
+      ;;
+    -c|--code)
+      MODE="code"
+      shift
+      ;;
+    *)
+      QUESTION="$1"
+      shift
+      ;;
+  esac
+done
+
+# Check if question is provided
+if [[ -z "$QUESTION" ]]; then
+  show_help
+  exit 1
+fi
+
+# Execute query
+question "$QUESTION" "$MODE"
