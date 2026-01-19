@@ -98,7 +98,7 @@ question() {
     -d "$payload")
 
   local http_code=$(echo "$response" | tail -n1)
-  local body=$(echo "$response" | head -n-1)
+  local body=$(echo "$response" | sed '$d')
 
   # Check for errors
   if [[ "$http_code" != "200" ]]; then
