@@ -64,6 +64,12 @@ OPTIONS
         - anthropic/claude-3.5-sonnet   High quality, best reasoning
         - qwen/qwen-2.5-72b-instruct    Good balance of speed and quality
 
+    -d, --show-config
+        Display current configuration and exit. Shows the active
+        mode, model, API key status, and configuration file location.
+        Also displays the source of each setting (default, config
+        file, or command line).
+
     -h, --help
         Display help message and exit.
 
@@ -82,6 +88,13 @@ EXAMPLES
 
     Use fast model with tldr mode:
         stoopid -M "google/gemini-2.0-flash-lite" -t "kubernetes basics"
+
+    Show current configuration:
+        stoopid --show-config
+        stoopid -d
+
+    Check configuration with specific flags:
+        stoopid -t -M "anthropic/claude-3.5-sonnet" --show-config
 
     Show help message:
         stoopid -h
@@ -120,6 +133,11 @@ NOTES
     viewing or piping to other commands.
 
     The default model used is openai/gpt-oss-120b via OpenRouter API.
+
+    Use the --show-config flag to debug configuration issues or verify
+    which settings are currently active. This is useful when troubleshooting
+    or when you want to confirm that command-line flags or config file
+    settings are being applied correctly.
 
 LICENSE
     This software is released under the BSD 0-Clause License.

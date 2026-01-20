@@ -4,10 +4,13 @@ VERSION="0.1.0"
 
 # Function to load configuration
 load_config() {
-  local config_file="$HOME/.stoopidrc"
-  if [[ -f "$config_file" ]]; then
+  CONFIG_FILE="$HOME/.stoopidrc"
+  if [[ -f "$CONFIG_FILE" ]]; then
+    CONFIG_FILE_EXISTS="(found)"
     # Source config safely, only load specific variables
-    source "$config_file" 2>/dev/null || true
+    source "$CONFIG_FILE" 2>/dev/null || true
+  else
+    CONFIG_FILE_EXISTS="(not found)"
   fi
 }
 
@@ -49,6 +52,33 @@ get_system_prompt() {
   esac
 }
 
+# Function to show configuration
+show_config() {
+  local api_key_status="Not set"
+  if [[ -n "$OPENROUTER_API_KEY" ]]; then
+    local key_prefix="${OPENROUTER_API_KEY:0:10}"
+    api_key_status="Set (${key_prefix}...)"
+  fi
+
+  echo "Current Configuration:"
+  echo "====================="
+  echo ""
+  echo "Mode:  $MODE (source: ${MODE_SOURCE:-default})"
+  echo "Model: $MODEL (source: ${MODEL_SOURCE:-default})"
+  echo ""
+  echo "API Key: $api_key_status"
+  echo ""
+  echo "Config file: ${CONFIG_FILE:-~/.stoopidrc} ${CONFIG_FILE_EXISTS}"
+  echo ""
+  echo "Sources:"
+  echo "  - default:     Built-in default values"
+  echo "  - config file: Settings from ~/.stoopidrc"
+  echo "  - command line: Flags passed to this invocation"
+  echo ""
+  echo "Note: Command-line flags override config file settings,"
+  echo "      which override default values."
+}
+
 # Function to show help message
 show_help() {
   cat << EOF
@@ -61,6 +91,7 @@ Options:
   -t, --tldr        Ultra-short tldr-style answer
   -c, --code        Output only executable code/commands
   -M, --model MODEL Use specific OpenRouter model (default: openai/gpt-oss-120b)
+  -d, --show-config Show current configuration and exit
   -v, --version     Show version and exit
   -h, --help        Show this help message
 
@@ -69,6 +100,7 @@ Examples:
   stoopid -t "git reset explanation"
   stoopid -c "script to rename files"
   stoopid -M "anthropic/claude-3.5-sonnet" "explain quantum computing"
+  stoopid --show-config
 EOF
 }
 
@@ -125,8 +157,22 @@ question() {
 load_config
 
 # Apply defaults (config can override via STOOPID_MODE and STOOPID_MODEL)
-MODE="${STOOPID_MODE:-man}"
-MODEL="${STOOPID_MODEL:-openai/gpt-oss-120b}"
+if [[ -n "$STOOPID_MODE" ]]; then
+  MODE="$STOOPID_MODE"
+  MODE_SOURCE="config file"
+else
+  MODE="man"
+  MODE_SOURCE="default"
+fi
+
+if [[ -n "$STOOPID_MODEL" ]]; then
+  MODEL="$STOOPID_MODEL"
+  MODEL_SOURCE="config file"
+else
+  MODEL="openai/gpt-oss-120b"
+  MODEL_SOURCE="default"
+fi
+
 QUESTION=""
 
 # Parse arguments
@@ -140,21 +186,39 @@ while [[ $# -gt 0 ]]; do
       echo "stoopid version $VERSION"
       exit 0
       ;;
+    -d|--show-config)
+      show_config
+      exit 0
+      ;;
     -m|--man)
       MODE="man"
+      MODE_SOURCE="command line"
       shift
       ;;
     -t|--tldr)
       MODE="tldr"
+      MODE_SOURCE="command line"
       shift
       ;;
     -c|--code)
       MODE="code"
+      MODE_SOURCE="command line"
       shift
       ;;
     -M|--model)
+      if [[ -z "$2" || "$2" == -* ]]; then
+        echo "Error: Option '$1' requires an argument." >&2
+        echo "Use 'stoopid --help' to see available options." >&2
+        exit 1
+      fi
       MODEL="$2"
+      MODEL_SOURCE="command line"
       shift 2
+      ;;
+    -*)
+      echo "Error: Unknown option '$1'" >&2
+      echo "Use 'stoopid --help' to see available options." >&2
+      exit 1
       ;;
     *)
       QUESTION="$1"
