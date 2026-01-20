@@ -1,0 +1,2 @@
+[console_scripts]
+stoopid = stoopid.__main__:main

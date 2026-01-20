@@ -1,0 +1,181 @@
+Metadata-Version: 2.4
+Name: stoopid
+Version: 1.0.0
+Summary: AI-powered man pages for any question
+Author: stoopid contributors
+License: BSD-0-Clause
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: License :: OSI Approved :: BSD License
+Classifier: Operating System :: OS Independent
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Software Development :: Documentation
+Classifier: Topic :: Utilities
+Requires-Python: >=3.11
+License-File: LICENSE
+Requires-Dist: rich>=13.7
+Requires-Dist: click>=8.1
+Requires-Dist: requests>=2.31
+Requires-Dist: pydantic>=2.5
+Requires-Dist: platformdirs>=4.1
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4; extra == "dev"
+Requires-Dist: pytest-cov>=4.1; extra == "dev"
+Requires-Dist: black>=23.12; extra == "dev"
+Requires-Dist: ruff>=0.1; extra == "dev"
+Requires-Dist: mypy>=1.8; extra == "dev"
+Requires-Dist: types-requests>=2.31; extra == "dev"
+Dynamic: license-file
+
+NAME
+    stoopid - AI-powered man pages for any question
+
+SYNOPSIS
+    stoopid [OPTIONS] "question"
+
+INSTALLATION
+    Homebrew (macOS/Linux):
+        brew tap ehlvg/stoopid
+        brew install stoopid
+
+        To uninstall:
+        brew uninstall stoopid
+
+    Using make (recommended for development):
+        make install
+
+        To uninstall:
+        make uninstall
+
+    Using install script:
+        ./install.sh
+
+    Manual installation:
+        cp stoopid /usr/local/bin/
+        chmod +x /usr/local/bin/stoopid
+
+    Custom install location:
+        PREFIX=$HOME/.local make install
+
+DESCRIPTION
+    stoopid is a command-line utility that generates man page-style answers
+    to any question using AI. It queries the OpenRouter API to provide
+    instant documentation, explanations, code examples, and solutions
+    directly in your terminal.
+
+    The utility supports multiple output modes optimized for different
+    use cases: detailed manpage-style articles, ultra-short tldr summaries,
+    and ready-to-execute code snippets.
+
+OPTIONS
+    -m, --man
+        Generate detailed manpage-style answer with comprehensive
+        explanations, examples, and follow-up suggestions. This is
+        the default mode when no option is specified.
+
+    -t, --tldr
+        Generate ultra-short answer in tldr style. Outputs only
+        essential commands and 1-2 line descriptions. Optimized
+        for quick lookups on mobile devices and terminals.
+
+    -c, --code
+        Generate only executable code or shell commands with minimal
+        explanation. Output is copy-pasteable and ready to run.
+        Useful for quick scripting and automation tasks.
+
+    -M, --model MODEL
+        Use specific OpenRouter model for generating responses.
+        Default: openai/gpt-oss-120b (free tier)
+
+        Recommended models:
+        - openai/gpt-oss-120b       Free, fast, good for most questions
+        - google/gemini-2.0-flash-lite  Very fast, low cost
+        - anthropic/claude-3.5-sonnet   High quality, best reasoning
+        - qwen/qwen-2.5-72b-instruct    Good balance of speed and quality
+
+    -d, --show-config
+        Display current configuration and exit. Shows the active
+        mode, model, API key status, and configuration file location.
+        Also displays the source of each setting (default, config
+        file, or command line).
+
+    -h, --help
+        Display help message and exit.
+
+EXAMPLES
+    Get detailed explanation about finding files:
+        stoopid "how to find files in linux"
+
+    Quick tldr-style lookup for git reset:
+        stoopid -t "git reset explanation"
+
+    Generate ready-to-use backup script:
+        stoopid -c "bash script to backup directory"
+
+    Use Claude for high-quality answer:
+        stoopid -M "anthropic/claude-3.5-sonnet" "explain docker networking"
+
+    Use fast model with tldr mode:
+        stoopid -M "google/gemini-2.0-flash-lite" -t "kubernetes basics"
+
+    Show current configuration:
+        stoopid --show-config
+        stoopid -d
+
+    Check configuration with specific flags:
+        stoopid -t -M "anthropic/claude-3.5-sonnet" --show-config
+
+    Show help message:
+        stoopid -h
+
+ENVIRONMENT
+    OPENROUTER_API_KEY
+        Required. API key for OpenRouter service. Must be set before
+        running stoopid.
+
+        Example:
+            export OPENROUTER_API_KEY="your-api-key-here"
+
+DEPENDENCIES
+    jq      JSON processor for constructing API payloads
+    curl    HTTP client for API requests
+
+EXIT STATUS
+    0       Successful execution
+    1       Missing question argument or invalid usage
+
+FILES
+    ~/.stoopidrc
+        Optional configuration file for default settings. See
+        .stoopidrc.example for available options.
+
+        Supported variables:
+        - STOOPID_MODE       Default output mode (man, tldr, code)
+        - STOOPID_MODEL      Default OpenRouter model
+        - OPENROUTER_API_KEY Optional API key (not recommended)
+
+        Command-line options take precedence over config file settings.
+
+NOTES
+    Output is optimized for terminal display without markdown formatting.
+    All responses are returned as plain text suitable for direct terminal
+    viewing or piping to other commands.
+
+    The default model used is openai/gpt-oss-120b via OpenRouter API.
+
+    Use the --show-config flag to debug configuration issues or verify
+    which settings are currently active. This is useful when troubleshooting
+    or when you want to confirm that command-line flags or config file
+    settings are being applied correctly.
+
+LICENSE
+    This software is released under the BSD 0-Clause License.
+    See LICENSE file for details.
+
+AUTHOR
+    Created for answering stupid questions intelligently.
+
+SEE ALSO
+    man(1), tldr(1), curl(1), jq(1)
