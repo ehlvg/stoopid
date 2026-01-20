@@ -174,21 +174,24 @@ else
 fi
 
 QUESTION=""
+SHOW_HELP=false
+SHOW_VERSION=false
+SHOW_CONFIG=false
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help)
-      show_help
-      exit 0
+      SHOW_HELP=true
+      shift
       ;;
     -v|--version)
-      echo "stoopid version $VERSION"
-      exit 0
+      SHOW_VERSION=true
+      shift
       ;;
     -d|--show-config)
-      show_config
-      exit 0
+      SHOW_CONFIG=true
+      shift
       ;;
     -m|--man)
       MODE="man"
@@ -226,6 +229,22 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+# Handle info/debug flags after parsing all arguments
+if [[ "$SHOW_HELP" == true ]]; then
+  show_help
+  exit 0
+fi
+
+if [[ "$SHOW_VERSION" == true ]]; then
+  echo "stoopid version $VERSION"
+  exit 0
+fi
+
+if [[ "$SHOW_CONFIG" == true ]]; then
+  show_config
+  exit 0
+fi
 
 # Check if question is provided
 if [[ -z "$QUESTION" ]]; then
