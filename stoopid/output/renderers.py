@@ -5,7 +5,6 @@ from typing import Optional
 
 from rich.console import Console
 from rich.live import Live
-from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.syntax import Syntax
 from rich.tree import Tree
@@ -46,13 +45,11 @@ class ManRenderer(OutputRenderer):
     """Renderer for detailed man-page style output."""
 
     def render(self, response: ChatResponse, from_cache: bool = False) -> None:
-        """Render detailed response in a panel with markdown formatting."""
-        # Render main content as markdown
-        content_md = Markdown(response.content)
-
+        """Render detailed response in a panel with plain text formatting."""
+        # Render main content as plain text (no markdown processing)
         console.print(
             Panel(
-                content_md,
+                response.content,
                 title="[bold cyan]Stoopid Manual[/bold cyan]",
                 border_style="cyan",
                 padding=(1, 2),
@@ -69,15 +66,15 @@ class ManRenderer(OutputRenderer):
         console.print(" | ".join(metadata_parts))
 
     def render_stream(self, content_stream: iter, final_response: Optional[ChatResponse] = None) -> Optional[ChatResponse]:
-        """Render streaming response with live markdown updates."""
+        """Render streaming response with live plain text updates."""
         with Live(console=console, auto_refresh=True, refresh_per_second=10) as live:
             buffer = ""
             for chunk, final in content_stream:
                 if chunk:
                     buffer += chunk
-                    content_md = Markdown(buffer)
+                    # Render as plain text (no markdown processing)
                     panel = Panel(
-                        content_md,
+                        buffer,
                         title="[bold cyan]Stoopid Manual[/bold cyan]",
                         border_style="cyan",
                         padding=(1, 2),
